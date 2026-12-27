@@ -1,0 +1,24 @@
+name: Build Vocalmix Dnr
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel 3
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocalmixDnr-${{ runner.os }}
+          path: |
+            build/VocalmixDnr_artefacts/Release/VST3
+            build/VocalmixDnr_artefacts/Release/AU
